@@ -2,6 +2,7 @@
 // os textos do painel e das seções do diário vêm de /api/state.
 import { createPainter, readColors, backLayout } from './dials.js';
 import { Ephemeris } from './ephemeris.js';
+import { PLANET_SKETCH, SEASON_SKETCH, MONTH_SKETCH } from './sketches.js';
 
 const SYN = 29.530588861, YEAR = 365.2422;
 const MONTHS = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -19,7 +20,96 @@ const RATIO = {
 };
 
 /* ---------- Dados das seções do diário ---------- */
-const GLYPH = { mercury: '☿', venus: '♀', mars: '♂', jupiter: '♃', saturn: '♄' };
+// ︎ pede a forma de texto do símbolo, não o emoji colorido
+const GLYPH = { mercury: '☿︎', venus: '♀︎', mars: '♂︎', jupiter: '♃︎', saturn: '♄︎' };
+const GLYPH_MEANING = {
+  saturn: 'a foice de Cronos', jupiter: 'o raio de Zeus, ou a inicial Ζ', mars: 'o escudo e a lança de Ares',
+  venus: 'o espelho de Afrodite', mercury: 'o caduceu de Hermes',
+};
+
+/* ---------- Calendário egípcio ---------- */
+const SEASONS = {
+  akhet: { name: 'Akhet', pt: 'Inundação', text: 'O Nilo transborda e cobre os campos de lama fértil. O ano ideal começa quando Sírius (Sothis) reaparece antes do Sol.' },
+  peret: { name: 'Peret', pt: 'Emergência', text: 'As águas baixam e a terra "sai" da cheia. Hora de arar, semear e ver os campos verdejarem.' },
+  shemu: { name: 'Shemu', pt: 'Colheita', text: 'Ceifa, eira e celeiros cheios, antes de o rio voltar a subir.' },
+};
+// [português, grego do mecanismo, origem egípcia, estação, deus ou festa, no campo]
+const EG = [
+  ['Tote', 'ΘΩΘ', 'Djehuty (Thoth)', 'akhet', 'Thoth, deus da escrita, da Lua e do cálculo, patrono dos escribas.', 'Abre o ano. O rio sobe, e os escribas medem a cheia nos nilômetros.'],
+  ['Faofi', 'ΦΑΩΦΙ', 'Pa-en-Ipet, "o de Opet"', 'akhet', 'A festa de Opet: Amon viaja de barca de Karnak a Luxor.', 'Cheia no auge: os campos viram um lago.'],
+  ['Atir', 'ΑΘΥΡ', 'Hut-Hor, "casa de Hórus", ou seja, Hathor', 'akhet', 'Hathor, deusa da alegria, da música e do amor.', 'As águas começam a baixar.'],
+  ['Coiaque', 'ΧΟΙΑΚ', 'Ka-her-ka, "ka sobre ka"', 'akhet', 'Os Mistérios de Osíris: figuras de lama com grãos eram plantadas e brotavam como o deus renascido.', 'Fim da cheia: a terra está pronta.'],
+  ['Tibi', 'ΤΥΒΙ', 'Ta-aabet, "a oferenda"', 'peret', 'Oferendas aos deuses e aos mortos.', 'Arar e semear na lama ainda úmida.'],
+  ['Mequir', 'ΜΕΧΕΙΡ', 'Mekhir; a origem é discutida', 'peret', 'Associação incerta: as fontes divergem.', 'Os campos verdejam.'],
+  ['Famenote', 'ΦΑΜΕΝΩΘ', 'Pa-en-Amenhotep', 'peret', 'Amenófis I, faraó divinizado, patrono dos artesãos de Tebas.', 'O trigo e a cevada crescem.'],
+  ['Farmuti', 'ΦΑΡΜΟΥΘΙ', 'Pa-en-Renenutet', 'peret', 'Renenutet, a naja que nutre e protege a colheita.', 'Começa a ceifa.'],
+  ['Pacom', 'ΠΑΧΩΝ', 'Pa-en-Khonsu', 'shemu', 'Khonsu, deus da Lua, filho de Amon e Mut.', 'Ceifa e transporte dos feixes.'],
+  ['Paini', 'ΠΑΥΝΙ', 'Pa-en-Inet, "o do vale"', 'shemu', 'A Bela Festa do Vale: Amon visita os templos funerários de Tebas.', 'Debulha na eira.'],
+  ['Epifi', 'ΕΠΙΦΙ', 'Ipip; a origem é discutida', 'shemu', 'Associação incerta.', 'Joeirar o grão e guardar nos celeiros; o calor aperta.'],
+  ['Mesori', 'ΜΕΣΟΡΗ', 'Mesut-Ra, "nascimento de Rá"', 'shemu', 'Rá, o Sol que renasce no Ano Novo.', 'Fim do ano: todos esperam a nova cheia.'],
+  ['Epagômenos', 'ΕΠΑΓΟΜΕΝΑΙ', 'heriu-renpet, "os que estão sobre o ano"', 'fora', 'Nascem Osíris, Hórus, Seth, Ísis e Néftis, filhos de Nut (segundo Plutarco).', 'Cinco dias de festa, fora dos meses.'],
+];
+const EG_SEASON_LABEL = { akhet: 'Akhet · Inundação', peret: 'Peret · Emergência', shemu: 'Shemu · Colheita', fora: 'Fora das estações' };
+const egState = { sel: null, today: null, userPicked: false };
+
+function buildEgito() {
+  $('egito-seasons').innerHTML = Object.entries(SEASONS).map(([k, s]) => `
+    <button class="season" data-season="${k}" type="button">
+      ${SEASON_SKETCH[k]()}
+      <em>${k === 'akhet' ? 'meses 1–4' : k === 'peret' ? 'meses 5–8' : 'meses 9–12'}</em>
+      <strong>${s.name} · ${s.pt}</strong><span>${s.text}</span>
+    </button>`).join('');
+  $('egito-seasons').querySelectorAll('.season').forEach(b => b.onclick = () => pickMonth({ akhet: 0, peret: 4, shemu: 8 }[b.dataset.season], true));
+  $('egito-strip').innerHTML = EG.map(([pt, gr, , season], i) => `
+    <button class="mbtn" role="tab" type="button" data-i="${i}" data-season="${season}" aria-selected="false" tabindex="-1">
+      <span class="s"></span><span class="g">${gr.length > 8 ? gr.slice(0, 5) + '.' : gr}</span><span class="p">${pt}</span><span class="today" hidden>hoje</span>
+    </button>`).join('');
+  $('egito-strip').querySelectorAll('.mbtn').forEach(b => b.onclick = () => pickMonth(+b.dataset.i, true));
+  $('egito-strip').addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault(); pickMonth((egState.sel + (e.key === 'ArrowRight' ? 1 : 12)) % 13, true, true);
+  });
+  pickMonth(0, false);
+}
+function pickMonth(i, byUser, focus) {
+  egState.sel = i; if (byUser) egState.userPicked = true;
+  const [pt, gr, origin, season, god, field] = EG[i];
+  $('egito-strip').querySelectorAll('.mbtn').forEach(b => {
+    const on = +b.dataset.i === i; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
+    if (on && focus) b.focus();
+  });
+  $('egito-seasons').querySelectorAll('.season').forEach(b => b.classList.toggle('on', b.dataset.season === season));
+  const days = i < 12 ? `dias ${i * 30 + 1} a ${i * 30 + 30} do ano` : 'dias 361 a 365 do ano';
+  $('egito-page').innerHTML = `
+    <div>${MONTH_SKETCH[i]()}</div>
+    <div>
+      <span class="num">mês ${i < 12 ? i + 1 : '+5 dias'} · ${EG_SEASON_LABEL[season]}</span>
+      <div class="greek">${gr}</div>
+      <h3>${pt}</h3>
+      <dl>
+        <div><dt>Nome egípcio</dt><dd>${origin}</dd></div>
+        <div><dt>Deus e festa</dt><dd>${god}</dd></div>
+        <div><dt>No campo</dt><dd>${field}</dd></div>
+        <div><dt>Quando</dt><dd>${days}</dd></div>
+      </dl>
+      <div class="pager">
+        <button type="button" data-go="-1">← ${EG[(i + 12) % 13][0]}</button>
+        <button type="button" data-go="1">${EG[(i + 1) % 13][0]} →</button>
+        ${egState.today !== null && egState.today !== i ? '<button type="button" data-go="today">Ir para o mês de hoje</button>' : ''}
+      </div>
+    </div>
+    ${egState.today === i ? '<span class="stamp">estamos aqui!</span>' : ''}`;
+  $('egito-page').querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
+    const g = b.dataset.go;
+    pickMonth(g === 'today' ? egState.today : (i + +g + 13) % 13, true);
+  });
+}
+function markEgyptToday(month) {
+  if (egState.today === month) return;
+  egState.today = month;
+  $('egito-strip').querySelectorAll('.mbtn').forEach(b => { b.querySelector('.today').hidden = +b.dataset.i !== month; });
+  pickMonth(egState.userPicked ? egState.sel : month, false);
+}
 const ASTRA = [
   { key: 'saturn', greek: 'Φαίνων', tr: 'Phainôn', pt: 'o Brilhante', roman: 'Stella Saturni', god: 'Cronos · Saturno', period: 'cerca de 30 anos para percorrer o zodíaco' },
   { key: 'jupiter', greek: 'Φαέθων', tr: 'Phaethôn', pt: 'o Resplandecente', roman: 'Stella Iovis', god: 'Zeus · Júpiter', period: '12 anos' },
@@ -44,7 +134,7 @@ const CASAS = [
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const S = { jd: Date.now() / 86400000 + 2440587.5, playing: !reduce, dir: 1, speed: 0, view: 'front', anomaly: true };
-let presets = null, lastState = null;
+let presets = null, lastState = null, formFilled = false;
 
 /* ---------- Canvas ---------- */
 const cv = $('cv'), ctx = cv.getContext('2d'), dial = $('dial');
@@ -112,16 +202,23 @@ function renderState(st) {
       <span class="date-sub">${ne.date} · ${ne.days < 1 ? 'em menos de um dia' : 'em ' + Math.round(ne.days) + ' dias'} · casa ${ne.sarosCell} do Saros</span>`;
   }
   renderJournal(st);
-  if (!S.playing && !drag && !document.querySelector('#f-go :focus')) syncForm();
+  if ((!formFilled || !S.playing) && !drag && !document.querySelector('#f-go :focus')) { syncForm(); formFilled = true; }
 }
 
+let journalKey = '';
 function renderJournal(st) {
+  markEgyptToday(st.egyptian.month);
+  // Só redesenha os cartões quando algum signo ou retrogradação muda (os SVGs são pesados)
+  const key = [st.sun.text, st.moon.sign.name, ...st.planets.map(p => p.sign.text + p.retro)].join('|');
+  if (key === journalKey) return;
+  journalKey = key;
   const byKey = Object.fromEntries(st.planets.map(p => [p.key, p]));
   $('astra-grid').innerHTML = ASTRA.map(a => {
     const p = byKey[a.key];
     return `<article class="pcard" style="--pc:${C['p-' + a.key]}">
       <span class="tape"></span>
-      <div class="sigil" aria-hidden="true">${GLYPH[a.key]}</div>
+      ${PLANET_SKETCH[a.key]()}
+      <div class="glyph"><b aria-hidden="true">${GLYPH[a.key]}</b><span>glifo de ${p.name}: ${GLYPH_MEANING[a.key]}</span></div>
       <div class="greek">${a.greek}</div>
       <div class="translit">${a.tr} · “${a.pt}”</div>
       <dl>
@@ -268,7 +365,18 @@ function setView(v) {
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => setView(t.dataset.view));
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (RATIO[h]) setView(h); });
 
+/* ---------- Barra de seções: destaca a seção visível ---------- */
+const navLinks = [...document.querySelectorAll('.jump a')];
+const spy = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (!en.isIntersecting) return;
+    navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id));
+  });
+}, { rootMargin: '-45% 0px -50% 0px' });
+navLinks.forEach(a => { const t = document.querySelector(a.getAttribute('href')); if (t) spy.observe(t); });
+
 /* ---------- Início ---------- */
+buildEgito();
 const h = location.hash.slice(1);
 if (RATIO[h]) setView(h);
 if (!S.playing) $('b-play').textContent = 'Tocar';

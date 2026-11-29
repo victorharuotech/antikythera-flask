@@ -14,10 +14,12 @@
   <div class="eyebrow">Calculadora de bronze com engrenagens · c. século II a.C. · resgatada de um naufrágio em 1901</div>
   <h1>Mecanismo de Anticítera<span class="gr">ΜΗΧΑΝΙΣΜΟΣ ΤΩΝ ΑΝΤΙΚΥΘΗΡΩΝ</span></h1>
   <p class="lede">Gire a manivela e veja um céu antigo passar. A frente mostra o Sol, a Lua com sua fase e os cinco planetas que os gregos conheciam. O verso tem espirais que contam meses lunares, preveem eclipses e acompanham os jogos pan-helênicos. Uma volta completa da roda principal equivale a um ano.</p>
-  <nav class="jump" aria-label="Seções">
-    <a href="#instrumento">Instrumento</a><a href="#ideia">A ideia</a><a href="#astra">Astra Planeta</a><a href="#casas">As casas</a><a href="#notas">Como funciona</a>
-  </nav>
 </header>
+<nav class="jumpbar" aria-label="Seções">
+  <div class="wrap jump">
+    <a href="#instrumento">Instrumento</a><a href="#ideia">A ideia</a><a href="#astra">Astra Planeta</a><a href="#egito">Calendário egípcio</a><a href="#casas">As casas</a><a href="#notas">Como funciona</a>
+  </div>
+</nav>
 
 <main class="wrap stage" id="instrumento">
   <section class="instrument" aria-label="Mecanismo">
@@ -157,7 +159,7 @@
 
       <!-- o mecanismo -->
       <g>
-        <rect x="282" y="196" width="78" height="62" rx="3" fill="#9a4e28" stroke="var(--rf-glaze)" stroke-width="2.2"/>
+        <rect x="282" y="196" width="78" height="62" rx="3" fill="var(--rf-clay)" stroke="var(--rf-glaze)" stroke-width="2.2"/>
         <circle cx="321" cy="227" r="23" fill="url(#brilho)" stroke="var(--rf-glaze)" stroke-width="2"/>
         <circle cx="321" cy="227" r="15" fill="none" stroke="var(--rf-glaze)" stroke-width="1.2"/>
         <g stroke="var(--rf-glaze)" stroke-width="1"><path d="M321 204 v4 M321 246 v4 M298 227 h4 M340 227 h4 M305 211 l3 3 M334 240 l3 3 M337 211 l-3 3 M308 240 l-3 3"/></g>
@@ -206,17 +208,38 @@
   <div class="sec-head">
     <span class="tag">Astra Planeta · ΑΣΤΡΑ ΠΛΑΝΗΤΑ</span>
     <h2>As cinco estrelas errantes</h2>
-    <p>Os gregos chamavam os planetas de <em>astêr planêtês</em>, "estrela que vagueia", porque eles andam pelo zodíaco contra o fundo das estrelas fixas. Às vezes até param e voltam (o movimento retrógrado). Na mitologia eram deuses-astro, filhos de Eos, a Aurora, e de Astreu, o Estrelado. Nos vasos áticos aparecem como jovens que mergulham no rio Oceano diante da carruagem de Hélio, o Sol. Os romanos os chamavam de <em>stellae errantes</em>. Cada cartão mostra onde o planeta está agora nos mostradores.</p>
+    <p>Os gregos chamavam os planetas de <em>astêr planêtês</em>, "estrela que vagueia", porque eles andam pelo zodíaco contra o fundo das estrelas fixas. Às vezes até param e voltam (o movimento retrógrado). Na mitologia eram deuses-astro, filhos de Eos, a Aurora, e de Astreu, o Estrelado. Nos vasos áticos aparecem como jovens que mergulham no rio Oceano diante da carruagem de Hélio, o Sol. Os romanos os chamavam de <em>stellae errantes</em>. Cada cartão traz um desenho do planeta, o glifo astrológico e onde ele está agora nos mostradores.</p>
   </div>
   <div class="astra-grid" id="astra-grid"></div>
-  <p class="src">Nomes e períodos segundo Cícero (<em>De Natura Deorum</em> 2.20) e Higino (<em>Astronomica</em> 2.42). Higino troca Phainon e Phaethon entre Júpiter e Saturno; aqui seguimos Cícero, como os textos do mecanismo. Imagens dos vasos em <a href="https://www.theoi.com/Gallery/T30.1.html" target="_blank" rel="noopener">Theoi: Astra Planeta, cratera ática do século V a.C., Museu Britânico</a>.</p>
+  <p class="src">Nomes e períodos segundo Cícero (<em>De Natura Deorum</em> 2.20) e Higino (<em>Astronomica</em> 2.42). Higino troca Phainon e Phaethon entre Júpiter e Saturno; aqui seguimos Cícero, como os textos do mecanismo. Os glifos ♄︎ ♃︎ ♂︎ ♀︎ ☿︎ vêm de manuscritos bizantinos e medievais; as leituras mitológicas de cada um são tradicionais, não comprovadas. Imagens dos vasos em <a href="https://www.theoi.com/Gallery/T30.1.html" target="_blank" rel="noopener">Theoi: Astra Planeta, cratera ática do século V a.C., Museu Britânico</a>.</p>
+</div>
+</section>
+
+<section class="wrap" id="egito">
+<div class="journal">
+  <span class="tape tl"></span><span class="tape tr"></span>
+  <header class="entry"><span>Entrada III · ΑΙΓΥΠΤΙΟΣ ΕΝΙΑΥΤΟΣ</span><span>365 dias, sem bissexto</span></header>
+  <div class="sec-head">
+    <span class="tag">O calendário egípcio · anel externo</span>
+    <h2>Doze meses de trinta dias e cinco dias fora do tempo</h2>
+    <p>O anel externo do mecanismo segue o calendário civil do Egito: 12 meses de 30 dias e mais 5 dias extras, os <em>epagômenos</em>, num total de 365. Astrônomos gregos como Ptolomeu preferiam esse calendário porque ele é regular: sem meses de tamanhos diferentes, as contas ficam fáceis. O ano se dividia em três estações de quatro meses, todas ditadas pelo Nilo.</p>
+    <span class="hand margin-note">Clique numa estação ou num mês. As setas também funcionam.</span>
+  </div>
+  <div class="seasons" id="egito-seasons"></div>
+  <div class="month-strip" id="egito-strip" role="tablist" aria-label="Meses egípcios"></div>
+  <article class="month-page" id="egito-page" aria-live="polite"></article>
+  <div class="egito-facts">
+    <div><h3>Decanos</h3><p>Cada mês tinha três "semanas" de 10 dias. Trinta e seis estrelas, os decanos, marcavam as horas da noite, uma depois da outra.</p></div>
+    <div><h3>O ciclo de Sírius</h3><p>Sem dia bissexto, o calendário escorrega um dia a cada quatro anos em relação às estações. O Ano Novo leva cerca de 1.460 anos para voltar a coincidir com o nascer de Sírius. Por isso o anel do mecanismo podia ser girado.</p></div>
+    <div><h3>Decreto de Canopo</h3><p>Em 238 a.C., Ptolomeu III mandou acrescentar um dia a cada quatro anos. A reforma não pegou. Só Augusto impôs o ano alexandrino, com bissexto, por volta de 25 a.C.</p></div>
+  </div>
 </div>
 </section>
 
 <section class="wrap" id="casas">
 <div class="journal">
   <span class="tape tl"></span>
-  <header class="entry"><span>Entrada III · ΖΩΙΔΙΑΚΟΣ ΚΥΚΛΟΣ</span><span>12 casas de 30°</span></header>
+  <header class="entry"><span>Entrada IV · ΖΩΙΔΙΑΚΟΣ ΚΥΚΛΟΣ</span><span>12 casas de 30°</span></header>
   <div class="sec-head">
     <span class="tag">As casas · ΖΩΙΔΙΑ</span>
     <h2>O que significam as casas do mostrador</h2>
@@ -234,7 +257,7 @@
 <section class="wrap" id="notas">
 <div class="journal notes">
   <span class="tape tr"></span>
-  <header class="entry"><span>Entrada IV · como funciona</span><span>anotações de oficina</span></header>
+  <header class="entry"><span>Entrada V · como funciona</span><span>anotações de oficina</span></header>
   <div>
     <span class="tag">Mostrador da frente</span>
     <h2>O céu com engrenagens</h2>

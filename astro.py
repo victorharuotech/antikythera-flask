@@ -243,7 +243,7 @@ def readouts(jd: float, anomaly: bool = True) -> dict:
                  "illum": round((1 - math.cos(math.radians(s["elong"]))) / 2 * 100)},
         "planets": [{"key": p["key"], "name": p["name"], "gr": p["gr"], "sign": sign(s["planets"][p["key"]]),
                      "retro": is_retrograde(p, s["d"])} for p in PLANETS],
-        "egyptian": {"text": f"{eday % 30 + 1} de {egy[0]}", "gr": egy[1]},
+        "egyptian": {"text": f"{eday % 30 + 1} de {egy[0]}", "gr": egy[1], "month": eday // 30, "day": eday % 30 + 1},
         # Each cycle: position (1-based), length, fraction done — the panel draws progress bars from these.
         "cycles": [
             {"key": "metonic", "name": "Metônico", "gr": "ΜΕΤΩΝ", "value": int(c["met"]) + 1, "of": 235, "frac": c["met"] / 235,
