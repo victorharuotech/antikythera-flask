@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mecanismo de Anticítera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="wrap top">
+  <div class="eyebrow">Calculadora de bronze com engrenagens · c. século II a.C. · resgatada de um naufrágio em 1901</div>
+  <h1>Mecanismo de Anticítera<span class="gr">ΜΗΧΑΝΙΣΜΟΣ ΤΩΝ ΑΝΤΙΚΥΘΗΡΩΝ</span></h1>
+  <p class="lede">Gire a manivela e veja um céu antigo passar. A frente mostra o Sol, a Lua com sua fase e os cinco planetas que os gregos conheciam. O verso tem espirais que contam meses lunares, preveem eclipses e acompanham os jogos pan-helênicos. Uma volta completa da roda principal equivale a um ano.</p>
+  <nav class="jump" aria-label="Seções">
+    <a href="#instrumento">Instrumento</a><a href="#ideia">A ideia</a><a href="#astra">Astra Planeta</a><a href="#casas">As casas</a><a href="#notas">Como funciona</a>
+  </nav>
+</header>
+
+<main class="wrap stage" id="instrumento">
+  <section class="instrument" aria-label="Mecanismo">
+    <div class="tabs" role="tablist" aria-label="Vista">
+      <button class="tab" role="tab" id="tab-front" data-view="front" aria-selected="true">Frente · céu</button>
+      <button class="tab" role="tab" id="tab-back" data-view="back" aria-selected="false">Verso · ciclos</button>
+      <button class="tab" role="tab" id="tab-gears" data-view="gears" aria-selected="false">Engrenagens</button>
+      <button class="tab" role="tab" id="tab-planta" data-view="planta" aria-selected="false">Planta técnica</button>
+    </div>
+    <div class="dialbox"><div class="dial" id="dial"><canvas id="cv" tabindex="0" aria-label="Face do mecanismo. Arraste em volta do centro para girar a manivela; as setas avançam um dia, Shift mais setas avançam um mês."></canvas></div></div>
+    <p class="hint">Arraste em volta do mostrador para girar a manivela · <kbd>←</kbd> <kbd>→</kbd> um dia · <kbd>Shift</kbd> + setas um mês · <kbd>Espaço</kbd> tocar ou pausar</p>
+  </section>
+
+  <aside class="panel">
+    <div class="card">
+      <div class="label">Data nos mostradores</div>
+      <div class="date-big" id="r-date">–</div>
+      <div class="date-sub" id="r-datesub">–</div>
+      <div class="transport">
+        <button class="btn" id="b-mm" title="Voltar um mês lunar" aria-label="Voltar um mês lunar">«</button>
+        <button class="btn" id="b-md" title="Voltar um dia" aria-label="Voltar um dia">‹</button>
+        <button class="btn primary" id="b-play">Pausar</button>
+        <button class="btn" id="b-pd" title="Avançar um dia" aria-label="Avançar um dia">›</button>
+        <button class="btn" id="b-pm" title="Avançar um mês lunar" aria-label="Avançar um mês lunar">»</button>
+      </div>
+      <div class="transport">
+        <select class="speed" id="s-speed" aria-label="Velocidade da manivela"></select>
+        <button class="btn" id="b-rev" aria-pressed="false" title="Girar a manivela para trás">Inverter</button>
+      </div>
+      <form class="go" id="f-go" novalidate>
+        <input id="i-day" type="number" min="1" max="31" inputmode="numeric" aria-label="Dia">
+        <select id="i-month" aria-label="Mês"></select>
+        <input id="i-year" type="number" min="1" max="9999" inputmode="numeric" aria-label="Ano">
+        <select id="i-era" aria-label="Era"><option value="BC">a.C.</option><option value="AD">d.C.</option></select>
+        <button class="btn" type="submit">Ir para a data</button>
+      </form>
+      <p class="err" id="e-go" hidden></p>
+      <div class="presets">
+        <button class="btn" data-preset="today">Hoje</button>
+        <button class="btn" data-preset="epoch">205 a.C. · início do ciclo</button>
+        <button class="btn" data-preset="wreck">65 a.C. · naufrágio</button>
+        <button class="btn" data-preset="eclipse">Próximo eclipse</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">Frente · ponteiros do céu</div>
+      <dl class="rows" id="r-sky"></dl>
+      <div class="toggle">
+        <span>Anomalia lunar (pino e ranhura)</span>
+        <button class="btn" id="b-anom" aria-pressed="true">Ligada</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">Verso · ciclos do calendário</div>
+      <div class="row-lite"><span>Data egípcia</span><span class="mono" id="r-egy">–</span></div>
+      <div class="cycles" id="r-cyc"></div>
+    </div>
+
+    <div class="card">
+      <div class="label">Espiral de Saros · próximo eclipse previsto</div>
+      <div class="eclipse" id="r-ecl">–</div>
+    </div>
+  </aside>
+</main>
+
+<section class="wrap" id="ideia">
+<div class="journal ideia">
+  <span class="tape tl"></span><span class="tape tr"></span>
+  <header class="entry"><span>Diário de campo · entrada I</span><span>Anticítera, 1901</span></header>
+  <div class="ideia-text">
+    <span class="tag">A ideia</span>
+    <h2>Um céu que cabe numa caixa</h2>
+    <p>O mecanismo era uma caixa de madeira do tamanho de um livro grande, com cerca de 34 × 18 × 9 cm e dezenas de engrenagens de bronze por dentro. Uma manivela na lateral fazia o tempo andar. Ponteiros mostravam onde estariam o Sol, a Lua e os planetas, a fase da Lua, a data em dois calendários e os eclipses que viriam.</p>
+    <p><strong>O conceito: astronomia virou aritmética.</strong> Os babilônios já sabiam que o céu se repete em ciclos: 235 meses lunares dão quase exatamente 19 anos, e os eclipses voltam depois de 223 meses. Os gregos transformaram essas razões em contagens de dentes. Se uma roda de 64 dentes gira outra de 38, a proporção fica gravada no bronze. É um modelo do cosmos que calcula, e não só representa.</p>
+    <p><strong>Quem fez.</strong> Provavelmente uma oficina grega ligada à tradição de Hiparco e Posidônio, talvez em Rodes. Cícero descreve esferas parecidas: uma atribuída a Arquimedes e levada para Roma por Marcelo, outra construída por Posidônio.</p>
+    <p><strong>Por que importa.</strong> Nada com essa complexidade aparece de novo por mais de mil anos, até os relógios astronômicos medievais.</p>
+    <dl class="facts">
+      <div><dt>Encontrado</dt><dd>1901, naufrágio de Anticítera</dd></div>
+      <div><dt>Datação</dt><dd>c. 200–60 a.C. (debatida)</dd></div>
+      <div><dt>Fragmentos</dt><dd>82</dd></div>
+      <div><dt>Engrenagens que sobreviveram</dt><dd>30</dd></div>
+    </dl>
+    <span class="hand margin-note">235 meses = 19 anos. A razão está nos dentes!</span>
+  </div>
+  <figure class="ilustra">
+    <span class="tape tl"></span>
+    <svg viewBox="0 0 640 440" role="img" aria-labelledby="ilu-t ilu-d">
+      <title id="ilu-t">Ilustração: um astrônomo grego entrega o mecanismo a Júlio César</title>
+      <desc id="ilu-d">Cena no estilo das figuras vermelhas da cerâmica grega. À esquerda, um astrônomo barbado de manto oferece uma caixa com mostrador de bronze. À direita, César, com coroa de louros, sentado numa cadeira curul, estende a mão para recebê-la. Ao fundo, colunas jônicas e uma lua crescente.</desc>
+      <defs>
+        <pattern id="meandro" width="40" height="30" patternUnits="userSpaceOnUse">
+          <rect width="40" height="30" fill="var(--rf-clay)"/>
+          <path d="M3 27 V4 H33 V22 H13 V12 H23" fill="none" stroke="var(--rf-glaze)" stroke-width="3.4"/>
+          <path d="M33 27 H43" fill="none" stroke="var(--rf-glaze)" stroke-width="3.4"/>
+        </pattern>
+        <radialGradient id="brilho" cx="50%" cy="45%" r="55%">
+          <stop offset="0" stop-color="#f6d79a"/><stop offset="0.6" stop-color="#c8915a"/><stop offset="1" stop-color="#6e4a2a"/>
+        </radialGradient>
+      </defs>
+      <rect width="640" height="440" fill="var(--rf-glaze)"/>
+      <rect y="0" width="640" height="30" fill="url(#meandro)"/>
+      <rect y="410" width="640" height="30" fill="url(#meandro)"/>
+      <!-- céu: lua crescente e estrelas errantes -->
+      <path d="M332 62 a26 26 0 1 0 22 40 a20 20 0 1 1 -22 -40z" fill="var(--rf-clay)"/>
+      <g fill="var(--rf-clay)">
+        <circle cx="262" cy="70" r="3"/><circle cx="292" cy="52" r="2.2"/><circle cx="390" cy="58" r="2.6"/><circle cx="410" cy="92" r="2"/><circle cx="240" cy="98" r="2"/>
+      </g>
+      <!-- colunas jônicas -->
+      <g fill="var(--rf-clay)" stroke="var(--rf-glaze)" stroke-width="2">
+        <rect x="52" y="96" width="34" height="294"/><rect x="554" y="96" width="34" height="294"/>
+        <path d="M40 96 h58 v-10 h-58z"/><path d="M542 96 h58 v-10 h-58z"/>
+        <circle cx="44" cy="84" r="9"/><circle cx="94" cy="84" r="9"/><circle cx="546" cy="84" r="9"/><circle cx="596" cy="84" r="9"/>
+        <path d="M40 76 h58" /><path d="M542 76 h58"/>
+      </g>
+      <g stroke="var(--rf-glaze)" stroke-width="1.6"><path d="M62 104 V384 M69 104 V384 M76 104 V384 M564 104 V384 M571 104 V384 M578 104 V384"/></g>
+      <line x1="20" y1="392" x2="620" y2="392" stroke="var(--rf-clay)" stroke-width="3"/>
+
+      <!-- astrônomo grego, de pé, voltado para a direita -->
+      <g fill="var(--rf-clay)" stroke="var(--rf-glaze)" stroke-width="2.2" stroke-linejoin="round">
+        <path d="M188 160 C176 230 168 320 160 388 H262 C254 320 248 240 244 160 Z"/>
+        <path d="M188 160 C214 176 236 172 246 160 C252 196 246 214 230 226 C214 210 198 190 188 160Z"/>
+        <path d="M236 172 C262 186 280 200 296 212 L290 224 C270 214 250 204 230 196 Z"/>
+        <path d="M222 196 C248 214 270 226 292 232 L288 244 C262 238 238 226 216 214 Z"/>
+        <ellipse cx="178" cy="390" rx="16" ry="5"/><ellipse cx="246" cy="390" rx="16" ry="5"/>
+        <path d="M200 112 C200 92 216 84 230 88 C244 92 248 106 246 118 L252 128 L246 131 C246 140 240 146 232 146 C222 148 206 142 200 128 Z"/>
+        <path d="M202 126 C204 150 214 164 228 166 C236 158 240 150 238 142 C230 146 214 142 202 126 Z"/>
+      </g>
+      <g fill="none" stroke="var(--rf-glaze)" stroke-width="1.6" stroke-linecap="round">
+        <path d="M198 200 C192 260 188 320 184 380"/><path d="M214 210 C210 270 210 330 210 384"/><path d="M232 214 C234 280 238 330 242 384"/>
+        <path d="M208 138 C212 150 218 156 226 158"/><path d="M214 134 C218 146 224 152 232 154"/>
+        <path d="M204 100 C214 96 228 96 240 102"/>
+      </g>
+      <ellipse cx="236" cy="114" rx="4" ry="2.2" fill="var(--rf-glaze)"/>
+      <text x="164" y="80" class="rf-name">ΑΣΤΡΟΝΟΜΟΣ</text>
+
+      <!-- o mecanismo -->
+      <g>
+        <rect x="282" y="196" width="78" height="62" rx="3" fill="#9a4e28" stroke="var(--rf-glaze)" stroke-width="2.2"/>
+        <circle cx="321" cy="227" r="23" fill="url(#brilho)" stroke="var(--rf-glaze)" stroke-width="2"/>
+        <circle cx="321" cy="227" r="15" fill="none" stroke="var(--rf-glaze)" stroke-width="1.2"/>
+        <g stroke="var(--rf-glaze)" stroke-width="1"><path d="M321 204 v4 M321 246 v4 M298 227 h4 M340 227 h4 M305 211 l3 3 M334 240 l3 3 M337 211 l-3 3 M308 240 l-3 3"/></g>
+        <path d="M321 227 L333 214" stroke="var(--rf-glaze)" stroke-width="2"/><path d="M321 227 L308 236" stroke="var(--rf-glaze)" stroke-width="1.4"/>
+        <circle cx="321" cy="227" r="2.4" fill="var(--rf-glaze)"/>
+        <path d="M360 216 h10 v10 h-10" fill="none" stroke="var(--rf-glaze)" stroke-width="2.2"/>
+      </g>
+
+      <!-- César, sentado na cadeira curul, voltado para a esquerda -->
+      <g fill="var(--rf-clay)" stroke="var(--rf-glaze)" stroke-width="2.2" stroke-linejoin="round">
+        <path d="M456 300 L522 386 M522 300 L456 386" fill="none" stroke-width="5"/>
+        <rect x="446" y="290" width="86" height="11" rx="3"/>
+        <path d="M436 170 C430 214 432 262 440 298 H520 C522 254 512 206 490 170 Z"/>
+        <path d="M442 290 C426 290 410 292 400 300 L396 384 H426 L430 312 C452 312 470 310 488 304 Z"/>
+        <ellipse cx="406" cy="388" rx="17" ry="5"/>
+        <path d="M444 182 C420 192 396 198 370 204 L372 216 C400 214 426 208 450 200 Z"/>
+        <path d="M370 202 C360 202 354 206 352 212 C356 216 364 218 372 216 Z"/>
+        <path d="M480 112 C480 94 466 84 452 86 C438 88 432 100 434 112 L428 122 L434 126 C434 134 440 142 448 144 C458 146 470 142 476 132 C480 126 480 120 480 112Z"/>
+        <path d="M454 144 C456 152 456 160 452 170 H476 C472 160 472 150 474 136 Z"/>
+      </g>
+      <g fill="none" stroke="var(--rf-glaze)" stroke-width="1.6" stroke-linecap="round">
+        <path d="M490 172 C470 210 456 250 446 292"/><path d="M500 190 C490 230 480 262 476 294"/><path d="M412 296 C410 330 408 356 408 380"/>
+        <path d="M436 176 C452 196 470 208 494 214"/>
+      </g>
+      <path d="M440 174 C458 198 476 212 500 220" fill="none" stroke="var(--rf-purple)" stroke-width="3"/>
+      <!-- coroa de louros -->
+      <g fill="#e3a66e" stroke="var(--rf-glaze)" stroke-width="1">
+        <ellipse cx="440" cy="96" rx="7" ry="3" transform="rotate(-40 440 96)"/><ellipse cx="450" cy="89" rx="7" ry="3" transform="rotate(-20 450 89)"/>
+        <ellipse cx="462" cy="87" rx="7" ry="3" transform="rotate(5 462 87)"/><ellipse cx="473" cy="91" rx="7" ry="3" transform="rotate(30 473 91)"/>
+        <ellipse cx="479" cy="101" rx="7" ry="3" transform="rotate(60 479 101)"/>
+      </g>
+      <ellipse cx="443" cy="110" rx="4" ry="2.2" fill="var(--rf-glaze)"/>
+      <path d="M462 112 c4 0 6 4 4 8" fill="none" stroke="var(--rf-glaze)" stroke-width="1.6"/>
+      <text x="428" y="66" class="rf-name">ΚΑΙΣΑΡ</text>
+    </svg>
+    <figcaption><span class="badge">Ilustração · cena imaginada</span> Um astrônomo grego apresenta o mecanismo a Júlio César, no estilo das figuras vermelhas da cerâmica grega. Não há registro de que César tenha visto o mecanismo. O naufrágio (c. 70–60 a.C.) é da época em que ele subia na política romana, e o navio provavelmente levava obras gregas para Roma.</figcaption>
+    <span class="hand red margin-note">E se o presente fosse para ele?</span>
+  </figure>
+</div>
+</section>
+
+<section class="wrap" id="astra">
+<div class="journal">
+  <span class="tape tr"></span>
+  <header class="entry"><span>Entrada II · ΑΣΤΗΡ ΠΛΑΝΗΤΗΣ</span><span>Stellae errantes</span></header>
+  <div class="sec-head">
+    <span class="tag">Astra Planeta · ΑΣΤΡΑ ΠΛΑΝΗΤΑ</span>
+    <h2>As cinco estrelas errantes</h2>
+    <p>Os gregos chamavam os planetas de <em>astêr planêtês</em>, "estrela que vagueia", porque eles andam pelo zodíaco contra o fundo das estrelas fixas. Às vezes até param e voltam (o movimento retrógrado). Na mitologia eram deuses-astro, filhos de Eos, a Aurora, e de Astreu, o Estrelado. Nos vasos áticos aparecem como jovens que mergulham no rio Oceano diante da carruagem de Hélio, o Sol. Os romanos os chamavam de <em>stellae errantes</em>. Cada cartão mostra onde o planeta está agora nos mostradores.</p>
+  </div>
+  <div class="astra-grid" id="astra-grid"></div>
+  <p class="src">Nomes e períodos segundo Cícero (<em>De Natura Deorum</em> 2.20) e Higino (<em>Astronomica</em> 2.42). Higino troca Phainon e Phaethon entre Júpiter e Saturno; aqui seguimos Cícero, como os textos do mecanismo. Imagens dos vasos em <a href="https://www.theoi.com/Gallery/T30.1.html" target="_blank" rel="noopener">Theoi: Astra Planeta, cratera ática do século V a.C., Museu Britânico</a>.</p>
+</div>
+</section>
+
+<section class="wrap" id="casas">
+<div class="journal">
+  <span class="tape tl"></span>
+  <header class="entry"><span>Entrada III · ΖΩΙΔΙΑΚΟΣ ΚΥΚΛΟΣ</span><span>12 casas de 30°</span></header>
+  <div class="sec-head">
+    <span class="tag">As casas · ΖΩΙΔΙΑ</span>
+    <h2>O que significam as casas do mostrador</h2>
+    <p>O anel do zodíaco na frente é dividido em 12 casas de 30°. O Sol passa cerca de um mês em cada uma. Os nomes estão gravados em grego, e várias casas trazem letras que remetem ao <em>parapegma</em>, o almanaque de nasceres e ocasos de estrelas inscrito acima e abaixo do mostrador. Destacamos a casa onde o Sol está agora, e os pontos mostram quem passa por cada uma.</p>
+  </div>
+  <div class="casas-grid" id="casas-grid"></div>
+  <div class="outros">
+    <div><h3>Anel egípcio · 365 casas de um dia</h3><p>Doze meses de 30 dias (ΘΩΘ, ΦΑΩΦΙ…) mais 5 dias extras, os epagômenos. Sem ano bissexto, ele se adianta um dia a cada quatro anos. Por isso o anel original podia ser girado e preso por um pino.</p></div>
+    <div><h3>Espiral metônica · 235 casas</h3><p>Cada casa é um mês lunar. Os nomes dos meses são do calendário coríntio, como ΦΟΙΝΙΚΑΙΟΣ e ΚΡΑΝΕΙΟΣ, o que sugere uma origem ou um cliente no mundo coríntio, talvez Siracusa ou o Épiro.</p></div>
+    <div><h3>Espiral de Saros · 223 casas</h3><p>Cada casa é um mês. Nas casas com eclipse aparece Σ (ΣΕΛΗΝΗ, Lua) ou Η (ΗΛΙΟΣ, Sol), com a hora prevista. O mostrador do Exeligmo soma 8 ou 16 horas a cada volta.</p></div>
+  </div>
+</div>
+</section>
+
+<section class="wrap" id="notas">
+<div class="journal notes">
+  <span class="tape tr"></span>
+  <header class="entry"><span>Entrada IV · como funciona</span><span>anotações de oficina</span></header>
+  <div>
+    <span class="tag">Mostrador da frente</span>
+    <h2>O céu com engrenagens</h2>
+    <p>O anel externo é o calendário civil egípcio: 12 meses de 30 dias e mais 5, total de 365. Ele não tem dia bissexto, então o anel real tinha furos para ser deslocado um dia a cada quatro anos. Aqui ele se desloca sozinho.</p>
+    <p>Dentro dele ficam o zodíaco e anéis concêntricos para Saturno, Júpiter, Marte, Vênus e Mercúrio, seguindo a reconstrução de Freeth (2021). A bola meio prateada da Lua gira para mostrar a fase. A linha tracejada marca os nodos lunares: há eclipse quando o Sol está perto dela.</p>
+  </div>
+  <div>
+    <span class="tag">Mostradores do verso</span>
+    <h2>Contando meses</h2>
+    <p>A espiral metônica tem 235 casas em 5 voltas, porque 235 meses lunares equivalem quase exatamente a 19 anos solares. Um pino segue o sulco para fora. Dentro dela, mostradores menores contam o ciclo calípico, de 76 anos, e o ciclo de quatro anos dos jogos, de Olímpia a Nemeia.</p>
+    <p>A espiral de Saros tem 223 casas, porque os eclipses se repetem depois de 223 meses. O pequeno mostrador do Exeligmo soma 8 ou 16 horas a cada Saros.</p>
+  </div>
+  <div>
+    <span class="tag">Engrenagens e planta</span>
+    <h2>Razões em bronze</h2>
+    <p>O trem da Lua multiplica 64/38 × 48/24 × 127/32 = 254/19, ou seja, 254 voltas no zodíaco a cada 19 anos. A roda de 127 dentes é metade de 254, e 127 é primo.</p>
+    <p>A Lua também acelera e desacelera na órbita. Os construtores copiaram isso com duas rodas em eixos a cerca de um milímetro uma da outra: um pino numa empurra uma ranhura na outra. Desligue a anomalia no painel para ver a Lua sair de compasso em até 6°. A planta técnica mostra a caixa em três vistas, com cotas aproximadas.</p>
+    <span class="hand margin-note">Testar: desligar o pino e ver a Lua atrasar.</span>
+  </div>
+</div>
+</section>
+<p class="wrap foot">As posições são calculadas em Python pelo servidor Flask, com fórmulas modernas simplificadas (elementos orbitais médios e correções de primeira ordem). Para datas antigas a precisão é de um ou dois graus. O início do ciclo é uma das épocas propostas (Carman e Evans: lua nova do fim de abril de 205 a.C.); há outras. Datas antes de 15 de outubro de 1582 estão no calendário juliano. Saiba mais: <a href="https://pt.wikipedia.org/wiki/Mecanismo_de_Anticítera" target="_blank" rel="noopener">Mecanismo de Anticítera na Wikipédia</a>.</p>
+<p class="wrap foot credit">Autoria: <strong>Victor Haruo</strong> · 2026</p>
+<script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
