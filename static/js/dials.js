@@ -108,10 +108,12 @@ export function createPainter(ctx, C) {
       radial(cx, cy, scr(off + j / 365 * 360), big ? eR0 : eR1 - R * 0.035, eR1, big ? C['bronze-hi'] : 'rgba(239,199,146,.55)', big ? tick * 1.8 : tick);
     }
     const eSize = Math.max(7, R * 0.042);
-    EGY.forEach((g, i) => {
-      if (i === 12 && R < 180) return;
-      arcText(g, cx, cy, R * 0.915, scr(off + (i < 12 ? i * 30 + 15 : 362.5) / 365 * 360), i === 12 ? eSize * 0.75 : eSize, C['bronze-hi']);
-    });
+    EGY.forEach((g, i) => { if (i < 12) arcText(g, cx, cy, R * 0.915, scr(off + (i * 30 + 15) / 365 * 360), eSize, C['bronze-hi']); });
+    // Os 5 dias epagômenos ocupam só ~5° do anel: o nome vai no sentido do raio, onde cabe
+    const ea = scr(off + 362.5 / 365 * 360), flipE = Math.cos(ea) < 0;
+    ctx.save(); ctx.translate(cx + Math.cos(ea) * R * 0.932, cy + Math.sin(ea) * R * 0.932); ctx.rotate(flipE ? ea + Math.PI : ea);
+    text('ΕΠΑΓ', 0, 0, Math.max(6, eSize * 0.62), C['bronze-hi'], FD, 'center', 'middle', R * 0.115);
+    ctx.restore();
     // zodíaco
     const zR0 = R * 0.72, zR1 = eR0;
     ctx.beginPath(); ctx.arc(cx, cy, zR1, 0, TAU); ctx.arc(cx, cy, zR0, 0, TAU, true); ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fill();
