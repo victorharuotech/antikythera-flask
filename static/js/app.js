@@ -2,7 +2,7 @@
 // os textos do painel e das seções do diário vêm de /api/state.
 import { createPainter, readColors, backLayout } from './dials.js';
 import { Ephemeris } from './ephemeris.js';
-import { PLANET_SKETCH, SEASON_SKETCH, MONTH_SKETCH } from './sketches.js';
+import { PLANET_SKETCH, SEASON_SKETCH, MONTH_SKETCH, MOON_SKETCH } from './sketches.js';
 
 const SYN = 29.530588861, YEAR = 365.2422;
 const MONTHS = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -205,9 +205,34 @@ function renderState(st) {
   if ((!formFilled || !S.playing) && !drag && !document.querySelector('#f-go :focus')) { syncForm(); formFilled = true; }
 }
 
+// Selene: o cartão muda todo dia, porque a fase muda todo dia
+let seleneKey = '';
+function renderSelene(m) {
+  const key = `${m.sign.text}|${Math.round(m.elong / 3)}`;
+  if (key === seleneKey) return;
+  seleneKey = key;
+  const waxing = m.elong < 180;
+  $('selene-card').innerHTML = `
+    <span class="tape"></span>
+    <div>${MOON_SKETCH(m.elong)}</div>
+    <div>
+      <div class="glyph"><b aria-hidden="true">☽︎</b><span>glifo da Lua: o crescente</span></div>
+      <div class="greek">Σελήνη</div>
+      <div class="translit">Selênê · “a Luminosa”, de <em>selas</em>, brilho</div>
+      <dl>
+        <div><dt>Deusa</dt><dd>Selene, irmã de Hélio, o Sol, e de Eos, a Aurora. Cruza o céu numa carruagem puxada por dois cavalos.</dd></div>
+        <div><dt>Em Roma</dt><dd><em>Luna</em></dd></div>
+        <div><dt>Dois meses</dt><dd>27,3 dias para dar a volta no zodíaco e 29,5 dias de uma lua nova à outra. O mecanismo calcula os dois.</dd></div>
+        <div><dt>No mecanismo</dt><dd>A bola meio prateada mostra a fase; o pino e ranhura imita sua pressa e sua preguiça; os nodos mostram quando pode haver eclipse.</dd></div>
+      </dl>
+      <span class="hand now">hoje: ${m.phase.toLowerCase()}, ${m.illum}% iluminada, ${m.age} dias desde a lua nova, em ${m.sign.text} (${m.sign.gr}). ${waxing ? 'Está crescendo!' : 'Está minguando.'}</span>
+    </div>`;
+}
+
 let journalKey = '';
 function renderJournal(st) {
   markEgyptToday(st.egyptian.month);
+  renderSelene(st.moon);
   // Só redesenha os cartões quando algum signo ou retrogradação muda (os SVGs são pesados)
   const key = [st.sun.text, st.moon.sign.name, ...st.planets.map(p => p.sign.text + p.retro)].join('|');
   if (key === journalKey) return;
@@ -262,7 +287,7 @@ async function refreshState(force) {
 }
 
 /* ---------- Laço ---------- */
-let last = performance.now(), drag = null;
+let last = performance.now(), drag = null, drawError = null;
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   const rate = S.playing && !drag ? S.dir * SPEEDS[S.speed].v : 0;
@@ -272,7 +297,18 @@ function frame(now) {
     const sample = eph.at(S.jd);
     if (sample) {
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-      painter.draw(S.view, sample, S.view === 'back' ? glyphsFor(Math.floor(sample.u / 223)) : null);
+      try {
+        painter.draw(S.view, sample, S.view === 'back' ? glyphsFor(Math.floor(sample.u / 223)) : null);
+        if (drawError) { drawError = null; errBox.hidden = true; }
+      } catch (err) {
+        // Um erro de desenho não pode parar a animação nem deixar a tela preta sem explicação
+        if (!drawError) {
+          drawError = err;
+          errBox.textContent = `Não consegui desenhar a vista "${S.view}" neste navegador (${err.name}: ${err.message}). As outras partes da página continuam funcionando.`;
+          errBox.hidden = false;
+          console.error(err);
+        }
+      }
       dirty = rate !== 0;
     }
   }
@@ -304,7 +340,7 @@ cv.addEventListener('pointermove', e => {
 });
 const endDrag = () => { if (drag) { drag = null; cv.classList.remove('dragging'); refreshState(true); } };
 cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
-cv.addEventListener('wheel', e => { e.preventDefault(); S.jd += Math.sign(e.deltaY) * (e.shiftKey ? SYN : 1); dirty = true; }, { passive: false });
+// Sem roda do mouse: no trackpad, rolar a página por cima do mostrador girava a manivela sem querer.
 cv.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { jump(S.jd + (e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? SYN : 1)); e.preventDefault(); }
   if (e.key === ' ') { setPlaying(!S.playing); e.preventDefault(); }

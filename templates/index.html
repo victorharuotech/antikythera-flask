@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mecanismo de Anticítera</title>
+<link rel="icon" href="{{ url_for('static', filename='icons/favicon.svg') }}" type="image/svg+xml">
+<link rel="icon" href="{{ url_for('static', filename='icons/favicon-32.png') }}" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+<meta name="theme-color" content="#0e0f12">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500&display=swap">
@@ -208,8 +212,9 @@
   <div class="sec-head">
     <span class="tag">Astra Planeta · ΑΣΤΡΑ ΠΛΑΝΗΤΑ</span>
     <h2>As cinco estrelas errantes</h2>
-    <p>Os gregos chamavam os planetas de <em>astêr planêtês</em>, "estrela que vagueia", porque eles andam pelo zodíaco contra o fundo das estrelas fixas. Às vezes até param e voltam (o movimento retrógrado). Na mitologia eram deuses-astro, filhos de Eos, a Aurora, e de Astreu, o Estrelado. Nos vasos áticos aparecem como jovens que mergulham no rio Oceano diante da carruagem de Hélio, o Sol. Os romanos os chamavam de <em>stellae errantes</em>. Cada cartão traz um desenho do planeta, o glifo astrológico e onde ele está agora nos mostradores.</p>
+    <p>Os gregos chamavam os planetas de <em>astêr planêtês</em>, "estrela que vagueia", porque eles andam pelo zodíaco contra o fundo das estrelas fixas. Às vezes até param e voltam (o movimento retrógrado). Na mitologia eram deuses-astro, filhos de Eos, a Aurora, e de Astreu, o Estrelado. Nos vasos áticos aparecem como jovens que mergulham no rio Oceano diante da carruagem de Hélio, o Sol. Os romanos os chamavam de <em>stellae errantes</em>. Cada cartão traz um desenho do planeta, o glifo astrológico e onde ele está agora nos mostradores. Antes deles vem Selene: para os astrônomos gregos, a Lua e o Sol também eram errantes, e o céu tinha sete planetas.</p>
   </div>
+  <article class="selene" id="selene-card" aria-live="polite"></article>
   <div class="astra-grid" id="astra-grid"></div>
   <p class="src">Nomes e períodos segundo Cícero (<em>De Natura Deorum</em> 2.20) e Higino (<em>Astronomica</em> 2.42). Higino troca Phainon e Phaethon entre Júpiter e Saturno; aqui seguimos Cícero, como os textos do mecanismo. Os glifos ♄︎ ♃︎ ♂︎ ♀︎ ☿︎ vêm de manuscritos bizantinos e medievais; as leituras mitológicas de cada um são tradicionais, não comprovadas. Imagens dos vasos em <a href="https://www.theoi.com/Gallery/T30.1.html" target="_blank" rel="noopener">Theoi: Astra Planeta, cratera ática do século V a.C., Museu Britânico</a>.</p>
 </div>

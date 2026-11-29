@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import math
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, render_template, request, send_from_directory
 
 import astro
 
@@ -50,6 +50,11 @@ def arg_anomaly() -> bool:
 @app.get("/")
 def index():
     return render_template("index.html")
+
+
+@app.get("/favicon.ico")
+def favicon():
+    return send_from_directory(app.static_folder, "icons/favicon.ico", mimetype="image/x-icon")
 
 
 @app.get("/api/ephemeris")

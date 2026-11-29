@@ -41,7 +41,7 @@ a{color:var(--binah-light)}
 /* Cabeçalho */
 .top{padding-block:var(--space-3) var(--space-2);display:grid;gap:var(--space-1)}
 .eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ash)}
-h1{font-family:var(--f-display);font-weight:500;font-size:clamp(2.4rem,6vw,4rem);line-height:1;margin:0;color:var(--vellum);text-wrap:balance}
+h1{font-family:var(--f-display);font-weight:500;font-size:clamp(2.1rem,5.6vw,3.7rem);line-height:1.02;margin:0;color:var(--vellum);text-wrap:balance;text-transform:uppercase;letter-spacing:.05em}
 h1 .gr{display:block;font-family:var(--f-serif);font-size:.32em;letter-spacing:.3em;color:var(--ring-gold);margin-top:var(--space-1)}
 .lede{max-width:66ch;color:var(--ash);margin:0}
 .jumpbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--void);border-bottom:1px solid var(--line)}
@@ -196,6 +196,19 @@ form.go .btn{grid-column:1/-1}
 .pcard .sketch{display:block;width:100%;height:auto;border:1.4px solid var(--bf-black)}
 .glyph{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--paper-muted)}
 .glyph b{font-family:"Noto Sans Symbols 2","Segoe UI Symbol","Apple Symbols",var(--f-serif);font-size:2.2rem;line-height:1;font-weight:400;color:var(--bf-black);font-variant-emoji:text}
+
+/* Selene */
+.selene{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:var(--space-3);align-items:start;background:var(--bf-plaque);border:1px solid var(--j-line);padding:var(--space-3);margin-bottom:var(--space-3)}
+@media (max-width:820px){.selene{grid-template-columns:minmax(0,1fr);padding:var(--space-2)}}
+.selene .sketch{display:block;width:100%;height:auto;border:1.4px solid var(--bf-black);transform:rotate(-1deg)}
+.selene .greek{font-family:var(--f-serif);font-weight:600;font-size:2.1rem;line-height:1.1}
+.selene .translit{font-style:italic;color:var(--paper-muted)}
+.selene dl{display:grid;gap:6px;margin:var(--space-2) 0}
+.selene dl div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;border-top:1px dotted var(--j-line);padding-top:6px}
+.selene dt{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--paper-muted);padding-top:4px}
+.selene dd{margin:0;font-size:16.5px}
+.selene .now{display:block;transform:rotate(-1.5deg)}
+.selene .tape{width:90px;height:24px;top:-12px;left:calc(50% - 45px);transform:rotate(-2deg)}
 
 /* Calendário egípcio */
 .seasons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2);margin-bottom:var(--space-3)}

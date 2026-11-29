@@ -115,7 +115,22 @@ export const MONTH_SKETCH = [
     ${fill('M66 48 Q40 32 10 38 Q34 46 38 56 Q54 60 66 56Z M94 48 Q120 32 150 38 Q126 46 122 56 Q106 60 94 56Z')}
     ${cut('M20 42 Q36 46 44 52 M30 40 Q44 46 50 52 M140 42 Q124 46 116 52 M130 40 Q116 46 110 52')}
     ${fill('M70 62 Q80 72 90 62 Q86 78 80 80 Q74 78 70 62Z')}${line('M0 96 H160', 1.6)}`, 'O disco solar alado: o nascimento de Rá'),
-  // Epagômenos: o arco de Nut e cinco estrelas, os cinco dias extras
+  // Epagômenos: o arco de Nut e cinco estrelas para os cinco dias extras
   () => plate(`${line('M14 100 Q14 26 80 20 Q146 26 146 100', 7)}${cut('M14 96 Q16 30 80 24 Q144 30 146 96', .9)}
     ${[30, 55, 80, 105, 130].map((x, i) => star(x, 70 - (i === 2 ? 14 : i % 2 ? 6 : 0), 6, i === 2 ? RD : BK)).join('')}`, 'O arco de Nut e cinco estrelas para os cinco dias extras'),
 ];
+
+/* ---------- Selene: a Lua na fase real do dia ---------- */
+// elong: distância Lua–Sol em graus (0 = nova, 180 = cheia). A parte iluminada é a silhueta preta.
+export function MOON_SKETCH(elong) {
+  const cx = 80, cy = 54, r = 34, id = `lua${++uid}`;
+  const k = Math.cos(elong * Math.PI / 180), rx = Math.abs(r * k).toFixed(2);
+  const lit = `M${cx} ${cy - r} A${r} ${r} 0 0 1 ${cx} ${cy + r} A${rx} ${r} 0 0 ${k > 0 ? 0 : 1} ${cx} ${cy - r}Z`;
+  const flip = elong > 180 ? `transform="translate(${cx * 2} 0) scale(-1 1)"` : '';
+  return plate(`
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${BK}" stroke-width="1.4" stroke-dasharray="3 4"/>
+    <clipPath id="${id}"><path d="${lit}" ${flip}/></clipPath>
+    <path d="${lit}" fill="${BK}" ${flip}/>
+    <g clip-path="url(#${id})">${ring(70, 42, 6)}${ring(92, 62, 4)}${ring(74, 70, 3)}${ring(96, 40, 2.4)}${ring(84, 52, 1.8)}${ring(60, 58, 2.2)}</g>
+    ${star(26, 22, 5)}${star(136, 26, 4)}${star(142, 84, 3)}${star(18, 80, 3)}`, 'Selene, a Lua, desenhada na fase do dia');
+}
