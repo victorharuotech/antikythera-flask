@@ -1,0 +1,17 @@
+# Blueprint do Render para o Mecanismo de Anticítera.
+# No painel do Render: New → Blueprint → escolha este repositório. O resto é automático.
+services:
+  - type: web
+    name: antikythera-flask
+    runtime: python
+    plan: free
+    region: oregon
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    # O Render define a porta em $PORT; 2 workers bastam para o plano gratuito.
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 60
+    healthCheckPath: /api/presets
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8

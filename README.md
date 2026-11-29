@@ -90,6 +90,10 @@ Abra http://localhost:5050.
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
+### Publicar no Render
+
+O repositório já traz um [`render.yaml`](render.yaml). No [Render](https://render.com), escolha **New → Blueprint**, aponte para este repositório e confirme. Ele instala as dependências e sobe o site com `gunicorn`. No plano gratuito, o primeiro acesso depois de um tempo parado pode levar uns 30 segundos.
+
 ### Como funciona por dentro
 
 ```mermaid
