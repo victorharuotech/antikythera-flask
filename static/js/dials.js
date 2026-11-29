@@ -55,9 +55,9 @@ export function createPainter(ctx, C) {
     ctx.beginPath(); ctx.moveTo(cx + c * r0, cy + s * r0); ctx.lineTo(cx + c * r1, cy + s * r1);
     ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.stroke();
   }
-  function text(t, x, y, size, color, font, align = 'center', base = 'middle') {
+  function text(t, x, y, size, color, font, align = 'center', base = 'middle', maxW) {
     ctx.font = `${size}px ${font || FM}`; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = base;
-    ctx.fillText(t, x, y);
+    if (maxW > 0) ctx.fillText(t, x, y, maxW); else ctx.fillText(t, x, y);
   }
   function arcText(t, cx, cy, r, mid, size, color) {
     ctx.font = `${size}px ${FD}`; ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -200,7 +200,10 @@ export function createPainter(ctx, C) {
     labels.forEach((t, i) => { const a = (i + 0.5) / n * TAU - Math.PI / 2; text(t, cx + Math.cos(a) * r * 0.64, cy + Math.sin(a) * r * 0.64, Math.max(9, r * 0.27), i === cur ? C['bronze-hi'] : C.ink, FD); });
     pointer(cx, cy, frac * TAU - Math.PI / 2, r * 0.95, C.bronze, Math.max(1.5, r * 0.07), r * 0.14);
     circle(cx, cy, r * 0.1, C['bronze-lo']);
-    text(title, cx, cy + r + Math.max(10, r * 0.24), Math.max(9, r * 0.19), C['ink-muted']);
+    const ts = Math.max(9, r * 0.19), ty = cy + r + Math.max(10, r * 0.24);
+    ctx.font = `${ts}px ${FM}`; const tw = ctx.measureText(title).width + 10;
+    ctx.fillStyle = 'rgba(30,21,12,.88)'; ctx.fillRect(cx - tw / 2, ty - ts * 0.75, tw, ts * 1.5);
+    text(title, cx, ty, ts, C['ink-muted']);
   }
   function back(A, glyphs) {
     const L = backLayout(W, H), R = L.R, pad = Math.min(W, H) * 0.015;
@@ -279,8 +282,9 @@ export function createPainter(ctx, C) {
   function gears(A) {
     ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
     const stacked = W / H < 1;
-    const box = stacked ? { x: 0, y: 0, w: W, h: H * 0.6 } : { x: 0, y: 0, w: W * 0.62, h: H };
-    const box2 = stacked ? { x: 0, y: H * 0.6, w: W, h: H * 0.4 } : { x: W * 0.62, y: 0, w: W * 0.38, h: H };
+    const box = stacked ? { x: 0, y: 0, w: W, h: H * 0.58 } : { x: 0, y: 0, w: W * 0.62, h: H };
+    const box2 = stacked ? { x: 0, y: H * 0.58, w: W, h: H * 0.42 } : { x: W * 0.62, y: 0, w: W * 0.38, h: H };
+    const top = 50, bottom = 34;                       // espaço do título e da linha de voltas
     const T = { b2: 64, c1: 38, c2: 48, d1: 24, d2: 127, e2: 32 };
     const ac = 0, ad = -Math.PI / 3, ae = Math.PI / 5;
     const pb = [0, 0];
@@ -288,8 +292,8 @@ export function createPainter(ctx, C) {
     const pd = [pc[0] + (T.c2 + T.d1) / 2 * Math.cos(ad), pc[1] + (T.c2 + T.d1) / 2 * Math.sin(ad)];
     const pe = [pd[0] + (T.d2 + T.e2) / 2 * Math.cos(ae), pd[1] + (T.d2 + T.e2) / 2 * Math.sin(ae)];
     const minX = Math.min(pb[0] - 34, pd[0] - 65), maxX = pe[0] + 18, minY = pd[1] - 65, maxY = Math.max(pd[1] + 65, pb[1] + 34);
-    const m = Math.min((box.w - 32) / (maxX - minX), (box.h - 70) / (maxY - minY));
-    const ox = box.x + (box.w - (maxX - minX) * m) / 2 - minX * m, oy = box.y + 44 + (box.h - 70 - (maxY - minY) * m) / 2 - minY * m;
+    const m = Math.min((box.w - 32) / (maxX - minX), (box.h - top - bottom) / (maxY - minY));
+    const ox = box.x + (box.w - (maxX - minX) * m) / 2 - minX * m, oy = box.y + top + (box.h - top - bottom - (maxY - minY) * m) / 2 - minY * m;
     const P = p => [ox + p[0] * m, oy + p[1] * m];
     const ab2 = rad(A.meanSun), ac1 = mesh(ab2, T.b2, T.c1, ac), ad1 = mesh(ac1, T.c2, T.d1, ad), ae2 = mesh(ad1, T.d2, T.e2, ae);
     const [bx, by] = P(pb), [cx, cy] = P(pc), [dx, dy] = P(pd), [ex, ey] = P(pe);
@@ -300,12 +304,12 @@ export function createPainter(ctx, C) {
     gear(dx, dy, T.d1, m, ad1, '#946840', { t: 'd1 · 24', ox: 0, oy: -17 });
     gear(ex, ey, T.e2, m, ae2, '#946840', { t: 'e2 · 32', ox: 0, oy: 22 });
     text('TREM LUNAR', box.x + 16, box.y + 14, Math.max(11, W * 0.018), C['ink-muted'], FM, 'left', 'top');
-    text('64/38 × 48/24 × 127/32 = 254/19 voltas por ano', box.x + 16, box.y + 14 + Math.max(15, W * 0.024), Math.max(12, W * 0.02), C.ink, FD, 'left', 'top');
+    text('64/38 × 48/24 × 127/32 = 254/19 voltas por ano', box.x + 16, box.y + 14 + Math.max(15, W * 0.024), Math.max(12, W * 0.02), C.ink, FD, 'left', 'top', box.w - 32);
     const yrs = A.d / 365.2422;
-    text(`b2 ${yrs.toFixed(2)} voltas · e2 ${(yrs * 254 / 19).toFixed(2)} voltas desde 2000`, box.x + 16, box.y + box.h - 10, Math.max(10, W * 0.016), C['ink-muted'], FM, 'left', 'bottom');
+    text(`b2 ${yrs.toFixed(2)} voltas · e2 ${(yrs * 254 / 19).toFixed(2)} voltas desde 2000`, box.x + 16, box.y + box.h - 10, Math.max(10, W * 0.016), C['ink-muted'], FM, 'left', 'bottom', box.w - 32);
     // pino e ranhura: k1 gira por igual; seu pino empurra a ranhura de k2, cujo eixo é deslocado
-    const kx = box2.x + box2.w / 2, ky = box2.y + box2.h * (stacked ? 0.52 : 0.47);
-    const kr = Math.min(box2.w, box2.h) * (stacked ? 0.3 : 0.27), rp = kr * 0.6, ecc = rp * 0.11;
+    const kr = Math.min(box2.w, box2.h) * (stacked ? 0.24 : 0.27), rp = kr * 0.6, ecc = rp * 0.11;
+    const kx = box2.x + box2.w / 2, ky = stacked ? box2.y + 36 + kr * 1.05 : box2.y + box2.h * 0.47;
     const a1 = rad(A.M) - Math.PI / 2, pinX = kx + Math.cos(a1) * rp, pinY = ky + Math.sin(a1) * rp;
     const k2x = kx + ecc, k2y = ky, a2 = Math.atan2(pinY - k2y, pinX - k2x);
     gear(kx, ky, 50, kr * 2 / 50, a1, '#7a5430', null);
@@ -318,7 +322,7 @@ export function createPainter(ctx, C) {
     const dev = mod((a2 - a1) / D2R + 180, 360) - 180;
     text('PINO E RANHURA · k1 / k2', kx, box2.y + 14, Math.max(11, W * 0.018), C['ink-muted'], FM, 'center', 'top');
     text(`Lua adiantada ${dev >= 0 ? '+' : '−'}${Math.abs(dev).toFixed(1)}°`, kx, ky + kr * 1.12, Math.max(12, W * 0.02), C.ink, FD, 'center', 'top');
-    text('verde: k1 constante · dourado: saída de k2', kx, ky + kr * 1.12 + Math.max(18, W * 0.028), Math.max(10, W * 0.015), C['ink-muted'], FM, 'center', 'top');
+    text('verde: k1 constante · dourado: saída de k2', kx, ky + kr * 1.12 + Math.max(18, W * 0.028), Math.max(10, W * 0.015), C['ink-muted'], FM, 'center', 'top', box2.w - 24);
   }
 
   /* ---------- Planta técnica ---------- */
@@ -363,7 +367,7 @@ export function createPainter(ctx, C) {
       line(px, py, lx, ly, L, 0.8); circle(px, py, 2, L);
       const r = Math.max(7, fs * 0.85); circle(lx, ly, r, C['bp-bg'], L, 1); text(String(n), lx, ly + 0.5, r * 1.15, L);
     }
-    function viewTitle(t, vx, wmm) { text(t, vx + wmm * s / 2, y0 - fs * 1.6, fs * 1.05, L, FM, 'center', 'bottom'); line(vx, y0 - fs * 1.2, vx + wmm * s, y0 - fs * 1.2, F, 0.6); }
+    function viewTitle(t, vx, wmm) { text(t, vx + wmm * s / 2, y0 - fs * 1.6, fs * 1.05, L, FM, 'center', 'bottom', wmm * s + GAP * s * 0.8); line(vx, y0 - fs * 1.2, vx + wmm * s, y0 - fs * 1.2, F, 0.6); }
 
     // Vista frontal
     viewTitle('VISTA FRONTAL', fx, 180);
@@ -450,27 +454,28 @@ export function createPainter(ctx, C) {
     // Legenda: duas colunas só quando o texto mais longo cabe em cada uma
     ctx.font = `${fs}px ${FM}`;
     const longest = Math.max(...legend.map(l => ctx.measureText(l).width));
-    const lh = fs * 1.55, room = wide ? blockX - legX - 24 : W - legX - 25;
+    const lh = Math.max(fs, wide ? 0 : 10.5) * 1.55, room = wide ? blockX - legX - 24 : W - legX - 25;
     const tallFit = legY + fs * 1.6 + legend.length * lh <= H - 20;             // cabe numa coluna só?
     const cols = tallFit ? 1 : 2, colW = room / cols;
-    const lfs = Math.min(fs, fs * (colW - 16) / longest);                        // encolhe a fonte para caber na coluna
+    const lfs = wide ? Math.min(fs, fs * (colW - 16) / longest) : Math.max(fs, 10.5);  // no celular, legível e comprimida só se precisar
     text('LEGENDA', legX, legY, fs, F, FM, 'left', 'top');
     legend.forEach((l, i) => {
       const c = cols === 2 ? Math.floor(i / 4) : 0, r = cols === 2 ? i % 4 : i;
       if (legY + fs * 1.6 + r * lh > H - 20) return;
-      text(l, legX + c * colW, legY + fs * 1.6 + r * lh, lfs, L, FM, 'left', 'top');
+      text(l, legX + c * colW, legY + fs * 1.6 + r * lh, lfs, L, FM, 'left', 'top', colW - 12);
     });
     // Carimbo: cinco linhas, uma informação por linha (só a quarta é dividida)
     const ty = by0, rowH = blockH / 5, small = Math.min(fs * 0.85, rowH * 0.45);
     ctx.strokeStyle = L; ctx.lineWidth = 1.2; ctx.strokeRect(blockX, ty, blockW, blockH);
     for (let i = 1; i < 5; i++) line(blockX, ty + rowH * i, blockX + blockW, ty + rowH * i, L, 0.6);
     line(blockX + blockW * 0.55, ty + rowH * 3, blockX + blockW * 0.55, ty + rowH * 4, L, 0.6);
-    text('MECANISMO DE ANTICÍTERA', blockX + 8, ty + rowH / 2, Math.min(fs * 1.3, rowH * 0.6), L, FM, 'left');
-    text('ΜΗΧΑΝΙΣΜΟΣ ΤΩΝ ΑΝΤΙΚΥΘΗΡΩΝ', blockX + 8, ty + rowH * 1.5, Math.min(fs * 1.15, rowH * 0.6), L, FD, 'left');
-    text('82 FRAGMENTOS · 30 ENGRENAGENS SOBREVIVENTES', blockX + 8, ty + rowH * 2.5, small, L, FM, 'left');
-    text('BRONZE · CAIXA DE MADEIRA', blockX + 8, ty + rowH * 3.5, small, L, FM, 'left');
-    text('ESQUEMÁTICO · FOLHA 1/1', blockX + blockW * 0.55 + 8, ty + rowH * 3.5, small, F, FM, 'left');
-    text(`PONTEIROS EM ${jdToCal(A.jd).toUpperCase()}`, blockX + 8, ty + rowH * 4.5, small, AC, FM, 'left');
+    const full = blockW - 16, left = blockW * 0.55 - 16, right = blockW * 0.45 - 16;
+    text('MECANISMO DE ANTICÍTERA', blockX + 8, ty + rowH / 2, Math.min(fs * 1.3, rowH * 0.6), L, FM, 'left', 'middle', full);
+    text('ΜΗΧΑΝΙΣΜΟΣ ΤΩΝ ΑΝΤΙΚΥΘΗΡΩΝ', blockX + 8, ty + rowH * 1.5, Math.min(fs * 1.15, rowH * 0.6), L, FD, 'left', 'middle', full);
+    text('82 FRAGMENTOS · 30 ENGRENAGENS SOBREVIVENTES', blockX + 8, ty + rowH * 2.5, small, L, FM, 'left', 'middle', full);
+    text('BRONZE · CAIXA DE MADEIRA', blockX + 8, ty + rowH * 3.5, small, L, FM, 'left', 'middle', left);
+    text('ESQUEMÁTICO · FOLHA 1/1', blockX + blockW * 0.55 + 8, ty + rowH * 3.5, small, F, FM, 'left', 'middle', right);
+    text(`PONTEIROS EM ${jdToCal(A.jd).toUpperCase()}`, blockX + 8, ty + rowH * 4.5, small, AC, FM, 'left', 'middle', full);
   }
 
   return {

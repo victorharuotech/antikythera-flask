@@ -15,8 +15,8 @@ const wideBox = () => dial.parentElement.clientWidth >= 700;
 const RATIO = {
   front: () => 1,
   back: () => wideBox() ? 2 / 1.12 : 1 / 2.1,
-  gears: () => dial.parentElement.clientWidth < 560 ? 3 / 4 : 4 / 3,
-  planta: () => wideBox() ? 16 / 10.5 : 3 / 4.6,
+  gears: () => dial.parentElement.clientWidth < 560 ? 3 / 4.4 : 4 / 3,
+  planta: () => wideBox() ? 16 / 10.5 : 3 / 5.9,
 };
 
 /* ---------- Dados das seções do diário ---------- */
